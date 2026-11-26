@@ -8,6 +8,7 @@ const CONFIG_SECTION_NAME = "godotHoverDocs";
 class ExtensionSettings {
     private _isGdExtension: boolean = false;
     private _verbose: boolean = false;
+    private _debugMode: boolean = false;
     private _externalDocsDir: string | undefined;
     private _config: WorkspaceConfiguration | undefined;
 
@@ -31,6 +32,7 @@ class ExtensionSettings {
         this._config = workspace.getConfiguration(CONFIG_SECTION_NAME);
 
         this._verbose = this.get("verbose") as boolean;
+        this._debugMode = this.get("debugMode") as boolean;
         this._externalDocsDir = this.get("externalDocsDirectory") as (string | undefined);
     }
 
@@ -46,16 +48,21 @@ class ExtensionSettings {
         return this._verbose;
     }
 
+    isDebugMode() {
+        return this._debugMode;
+    }
+
     isGdExtension() {
         return this._isGdExtension;
     }
 }
 
-export const extSettings = new ExtensionSettings()
+export const extSettings = new ExtensionSettings();
 
 workspace.onDidChangeConfiguration(e => {
-    if (!e.affectsConfiguration(CONFIG_SECTION_NAME))
+    if (!e.affectsConfiguration(CONFIG_SECTION_NAME)) {
         return;
+    }
 
     extSettings.reload();
 });

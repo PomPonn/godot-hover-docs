@@ -8,9 +8,16 @@ export class DocsParser {
 
     asMarkdown(classname: string, bbcode: string, membername?: string, fallback: string = "(No description)"): string {
 
-        // Trim whitespace at start
-        bbcode = bbcode.split(/\n/g).map(ln => ln.trimStart()).join("\n");
-        bbcode = bbcode.replace(/\n/g, "\n\n");
+        // Trim whitespace at start of each line and handle new lines.
+        let inCodeBlock = false;
+        bbcode = bbcode.split("\n").map(ln => {
+            ln = ln.trimStart();
+            const found = ln.includes(inCodeBlock ? "[\\codeblock]" : "[codeblock]");
+            if (found) {
+                inCodeBlock = !inCodeBlock;
+            }
+            return ln + (inCodeBlock ? "\n" : "\n\n");
+        }).join("");
         bbcode = bbcode.replace(/\[\/?b\]/g, "**");
         bbcode = bbcode.replace(/\[\/?i\]/g, "*");
         bbcode = bbcode.replace(/\[\/?u\]/g, "__");
@@ -109,7 +116,11 @@ export class DocsParser {
 
         for (const method of xml.class.methods?.method ?? []) {
             if (method.name === methodname) {
-                return this.asMarkdown(classname, method.description, methodname);
+                let desc = method.deprecated ? `**Deprecated:** ${this.asMarkdown(classname, method.deprecated)}` : "";
+                if (method.experimental) {
+                    desc += `**Experimental**`;
+                }
+                return desc + "\n\n" + this.asMarkdown(classname, method.description, methodname);
             }
         }
 
@@ -134,7 +145,7 @@ export class DocsParser {
     getPropertyDescription(classname: string, xml: any, propertyname: string): string {
         for (const property of xml.class.members?.member ?? []) {
             if (property.name === propertyname) {
-                const desc = property.default ? `Default value: ${this.code(property.default)}\n\n` : "";
+                const desc = property.default ? `**Default value:** ${this.code(property.default)}\n\n` : "";
                 return desc + this.asMarkdown(classname, property.elementText, propertyname);
             }
         }
