@@ -1,3 +1,10 @@
+## 0.2.1
+
+- Fixed code blocks duplicate newlines and indentation.
+- Added debug mode.
+- Included "deprecated" information in hover description.
+- Added "experimental" information.
+
 ## 0.2.0
 
 - Now works with godot-cpp (GDExtension).

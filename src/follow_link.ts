@@ -12,12 +12,16 @@ async function followLink(classname: string, symbol: string, kind: SymbolKind) {
 
     const matchesKind = (filter: SymbolKind, actual: SymbolKind) => {
         // Normalize some symbol kinds.
-        if (actual === SymbolKind.Function) {
-            actual = SymbolKind.Method;
-        } else if (actual === SymbolKind.Field) {
-            actual = SymbolKind.Property;
-        } else if (actual === SymbolKind.Constructor) {
-            actual = SymbolKind.Class;
+        switch (actual) {
+            case SymbolKind.Function:
+                actual = SymbolKind.Method;
+                break;
+            case SymbolKind.Field:
+                actual = SymbolKind.Property;
+                break;
+            case SymbolKind.Constructor:
+                actual = SymbolKind.Class;
+                break;
         }
 
         if (filter === SymbolKind.Class) {
