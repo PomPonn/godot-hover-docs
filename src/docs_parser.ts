@@ -4,14 +4,12 @@ import { extSettings } from "./settings";
 const DESC_FALLBACK = "(Undocumented)";
 
 export class DocsParser {
-    constructor(public getValidClassnames: () => string[]) { }
 
-    asMarkdown(classname: string, bbcode: string, membername?: string, fallback: string = "(No description)"): string {
-
-        // Trim whitespace at start of each line and handle new lines.
+    // Trim whitespace at start of each line and handle new lines.
+    private _cleanBBCodeWhitespace(bbcode: string) {
         let inCodeBlock = false;
         let baseWsLen = -1;
-        bbcode = bbcode.split("\n").map((ln, i) => {
+        return bbcode.split("\n").map((ln, i) => {
             const found = ln.includes(inCodeBlock ? "[\\codeblock]" : "[codeblock]");
             if (found) {
                 inCodeBlock = !inCodeBlock;
@@ -31,6 +29,13 @@ export class DocsParser {
             }
             return ln + (inCodeBlock ? "\n" : "\n\n");
         }).join("");
+    }
+
+    constructor(public getValidClassnames: () => string[]) { }
+
+    asMarkdown(classname: string, bbcode: string, membername?: string, fallback: string = "(No description)"): string {
+
+        bbcode = this._cleanBBCodeWhitespace(bbcode);
         bbcode = bbcode.replace(/\[\/?b\]/g, "**");
         bbcode = bbcode.replace(/\[\/?i\]/g, "*");
         bbcode = bbcode.replace(/\[\/?u\]/g, "__");
@@ -81,6 +86,7 @@ export class DocsParser {
 
         return bbcode ?? fallback;
     }
+
 
     linkMember(ownerClass: string, linkTarget: string, targetKind: SymbolKind, linkText?: string): string {
         if (linkTarget.startsWith('(') && linkTarget.endsWith(')')) {

@@ -15,7 +15,6 @@ export function writeToOutput(text: string | Object) {
     else {
         output.appendLine(text);
     }
-    // output.show();
 }
 
 export function clearOutput() {

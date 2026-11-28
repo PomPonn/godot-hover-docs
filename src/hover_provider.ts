@@ -9,7 +9,7 @@ const godotNamespaceRegex = /godot::/g;
 const classRegex = /^(?:class|struct)\s(\S+?)$/;
 const methodRegex = /^.+?(\S+?)::*?([^\s:]+)\(/;
 const propertyRegex = /^.+?(\S+?)::.*?(?<=::)([^\s:()]+)$/;
-const constantRegex = /^.+?(\S+?)::.*?(?<=::)([^\s:()]+)\s=/
+const constantRegex = /^.+?(\S+?)::.*?(?<=::)([^\s:()]+)\s=/;
 
 export class GodotXMLHoverProvider implements HoverProvider {
     isQuerying = false;
