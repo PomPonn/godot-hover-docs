@@ -10,11 +10,24 @@ export class DocsParser {
 
         // Trim whitespace at start of each line and handle new lines.
         let inCodeBlock = false;
-        bbcode = bbcode.split("\n").map(ln => {
-            ln = ln.trimStart();
+        let baseWsLen = -1;
+        bbcode = bbcode.split("\n").map((ln, i) => {
             const found = ln.includes(inCodeBlock ? "[\\codeblock]" : "[codeblock]");
             if (found) {
                 inCodeBlock = !inCodeBlock;
+            }
+            // find base whitespace length
+            else if (baseWsLen === -1) {
+                if (i === 0) {
+                    ln = ln.trimStart();
+                }
+                else {
+                    const firstNonWs = /\S/.exec(ln)?.[0];
+                    baseWsLen = firstNonWs ? ln.indexOf(firstNonWs) : -1;
+                }
+            }
+            if (baseWsLen > 0) {
+                ln = ln.substring(baseWsLen);
             }
             return ln + (inCodeBlock ? "\n" : "\n\n");
         }).join("");
